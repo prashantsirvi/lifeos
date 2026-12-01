@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Goals · LifeOS{% endblock %}
+{% block kicker %}PERSONAL CORE{% endblock %}
+{% block heading %}Goals{% endblock %}
+
+{% block content %}
+<form class="card form-grid" method="post" action="/goals">
+  <label>Name <input name="name" required maxlength="200"></label>
+  <label>Category
+    <select name="category">
+      <option value="academic">academic</option>
+      <option value="career">career</option>
+      <option value="personal" selected>personal</option>
+      <option value="financial">financial</option>
+      <option value="learning">learning</option>
+    </select>
+  </label>
+  <label>Horizon
+    <select name="horizon">
+      <option value="short-term">short-term</option>
+      <option value="long-term">long-term</option>
+    </select>
+  </label>
+  <label>Deadline <input type="date" name="deadline"></label>
+  <label class="wide">Why it matters <input name="why_it_matters"></label>
+  <label class="wide">Description <textarea name="description" rows="2"></textarea></label>
+  <label class="wide">Related skills <input name="skills" placeholder="Python, statistics"></label>
+  <div class="form-actions"><button type="submit">Add goal</button></div>
+</form>
+
+{% if goals %}
+<ul class="card item-list">
+  {% for goal in goals %}
+  <li>
+    <div>
+      <a href="/goals/{{ goal.id }}">{{ goal.name }}</a>
+      <p class="muted">{{ goal.category }} · {{ goal.horizon }} · {{ goal.progress.display }}</p>
+      {% if goal.progress.value is not none %}
+      <div class="meter"><span style="width: {{ (goal.progress.value * 100)|round|int }}%"></span></div>
+      {% endif %}
+    </div>
+    <span class="status {{ 'on' if goal.status == 'active' else 'wait' }}">{{ goal.status }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No goals yet. Progress stays undefined until you add milestones or linked tasks — LifeOS will not invent 0%.</p>
+{% endif %}
+<p class="formula">Progress formula: completed milestones / total milestones; if none, completed linked tasks / non-cancelled linked tasks.</p>
+{% endblock %}

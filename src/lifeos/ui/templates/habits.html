@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Habits · LifeOS{% endblock %}
+{% block kicker %}PERSONAL CORE{% endblock %}
+{% block heading %}Habits{% endblock %}
+
+{% block content %}
+<form class="card form-grid" method="post" action="/habits">
+  <label>Name <input name="name" required></label>
+  <label>Cadence
+    <select name="cadence">
+      <option value="daily">daily</option>
+      <option value="weekly">weekly</option>
+    </select>
+  </label>
+  <label>Goal
+    <select name="goal_id">
+      <option value="">none</option>
+      {% for goal in goals %}
+      <option value="{{ goal.id }}">{{ goal.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="wide">Description <input name="description"></label>
+  <div class="form-actions"><button type="submit">Add habit</button></div>
+</form>
+
+<ul class="card item-list">
+  {% for habit in habits %}
+  <li>
+    <div>
+      <strong>{{ habit.name }}</strong>
+      <p class="muted">{{ habit.cadence }} · {{ habit.streak.label }} {{ habit.streak.display }} · {{ habit.consistency.display }}</p>
+      <p class="formula">{{ habit.streak.formula }}</p>
+    </div>
+    {% if habit.checked_today %}
+    <span class="status on">done today</span>
+    {% else %}
+    <form method="post" action="/habits/{{ habit.id }}/check"><button type="submit">Check in</button></form>
+    {% endif %}
+  </li>
+  {% else %}
+  <li class="muted">No active habits.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

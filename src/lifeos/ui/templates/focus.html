@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Focus · LifeOS{% endblock %}
+{% block kicker %}PERSONAL CORE{% endblock %}
+{% block heading %}Focus{% endblock %}
+
+{% block content %}
+{% if running %}
+<article class="card">
+  <h2>Running session #{{ running.id }}</h2>
+  <p>{{ running.elapsed_minutes }} min elapsed · planned {{ running.planned_minutes }} min · interruptions {{ running.interruption_count }}</p>
+  {% if running.task_title %}<p class="muted">Task: {{ running.task_title }}</p>{% endif %}
+  <div class="row-actions">
+    <form method="post" action="/focus/interrupt"><button type="submit">Log interruption</button></form>
+    <form method="post" action="/focus/stop"><input type="hidden" name="aborted" value="false"><button type="submit">Stop</button></form>
+    <form method="post" action="/focus/stop"><input type="hidden" name="aborted" value="true"><button class="danger" type="submit">Abort</button></form>
+  </div>
+</article>
+{% else %}
+<form class="card form-grid" method="post" action="/focus/start">
+  <label>Planned minutes <input name="planned_minutes" type="number" value="25" min="1"></label>
+  <label>Task
+    <select name="task_id">
+      <option value="">none</option>
+      {% for task in tasks %}
+      <option value="{{ task.id }}">{{ task.title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Goal
+    <select name="goal_id">
+      <option value="">none</option>
+      {% for goal in goals %}
+      <option value="{{ goal.id }}">{{ goal.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="form-actions"><button type="submit">Start focus</button></div>
+</form>
+{% endif %}
+
+<section class="card">
+  <h2>History</h2>
+  <p class="formula">Duration = ended_at − started_at (or now − started_at while running). Planned minutes are a target, not the recorded duration.</p>
+  <ul class="item-list">
+    {% for item in history %}
+    <li>
+      <span>#{{ item.id }} {{ item.status }} · {{ item.elapsed_minutes }} min · planned {{ item.planned_minutes }}</span>
+      <span class="muted">{{ item.started_at.strftime('%Y-%m-%d %H:%M') }}</span>
+    </li>
+    {% else %}
+    <li class="muted">No sessions yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

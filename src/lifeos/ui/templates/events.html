@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Event stream · LifeOS{% endblock %}
+{% block kicker %}AUDIT TRAIL{% endblock %}
+{% block heading %}Event stream{% endblock %}
+
+{% block content %}
+<article class="card stream-card">
+  <p class="muted">Newest events appear at the top. This is the same log analytics will read later.</p>
+  <ol id="event-stream" class="event-stream">
+    {% for event in events %}
+    <li data-event-id="{{ event.id }}">
+      <time>{{ event.occurred_at.strftime('%Y-%m-%d %H:%M:%S') if event.occurred_at else "" }}</time>
+      <code>{{ event.event_type }}</code>
+      <span>{{ event.source }}</span>
+      <span class="result">{{ event.result }}</span>
+    </li>
+    {% else %}
+    <li class="empty-row">No events recorded yet.</li>
+    {% endfor %}
+  </ol>
+</article>
+{% endblock %}

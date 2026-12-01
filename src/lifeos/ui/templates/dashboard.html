@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · LifeOS{% endblock %}
+{% block kicker %}PERSONAL ENVIRONMENT{% endblock %}
+{% block heading %}{{ greeting }}, {{ profile.display_name }}.{% endblock %}
+
+{% block content %}
+<form class="command-bar" method="post" action="/console">
+  <input type="hidden" name="next" value="/">
+  <label class="sr-only" for="dash-cmd">Command</label>
+  <input id="dash-cmd" name="line" placeholder='Command — try: task add "Read chapter 3" --priority high' autocomplete="off">
+  <button type="submit">Run</button>
+</form>
+
+<section class="grid-5">
+  <article class="card">
+    <h2>What do I need to do?</h2>
+    {% if snapshot.open_tasks %}
+    <ul class="plain tight">
+      {% for task in snapshot.open_tasks[:5] %}
+      <li>{% if task.overdue %}<span class="tag rose">overdue</span> {% endif %}{{ task.title }}{% if task.due_date %} · {{ task.due_date }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No open tasks.</p>
+    {% endif %}
+    {% if snapshot.habits_due %}
+    <p class="muted">Unchecked habits: {{ snapshot.habits_due | map(attribute='name') | join(', ') }}</p>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h2>How am I doing?</h2>
+    <p><strong>{{ snapshot.task_completion.display }}</strong></p>
+    <p class="formula">{{ snapshot.task_completion.observation }}</p>
+    <p class="muted">{{ snapshot.habit_consistency.label }}: {{ snapshot.habit_consistency.display }}</p>
+    <p class="muted">{{ snapshot.focus_today.label }}: {{ snapshot.focus_today.display }}</p>
+  </article>
+  <article class="card">
+    <h2>What is happening now?</h2>
+    {% if snapshot.running_focus %}
+    <p>Focus session #{{ snapshot.running_focus.id }} running · {{ snapshot.running_focus.elapsed_minutes }} min elapsed (planned {{ snapshot.running_focus.planned_minutes }}).</p>
+    {% else %}
+    <p class="muted">No focus session running. Local core is up.</p>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h2>What has LifeOS discovered?</h2>
+    <p class="empty">Nothing to discover until observation is enabled and a PC agent exists (Phase 2).</p>
+  </article>
+  <article class="card">
+    <h2>What can LifeOS do for me?</h2>
+    <ul class="plain">
+      <li>Create goals, tasks, habits, focus, timeline entries.</li>
+      <li>Run local commands in the console — no LLM.</li>
+      <li>Later: PC agent, insights, automations.</li>
+    </ul>
+  </article>
+</section>
+
+<section class="split">
+  <div class="stack">
+    <article class="card">
+      <h2>Active goals</h2>
+      {% if snapshot.active_goals %}
+      <ul class="item-list">
+        {% for goal in snapshot.active_goals %}
+        <li>
+          <a href="/goals/{{ goal.id }}">{{ goal.name }}</a>
+          <span class="muted">{{ goal.progress.display }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">No active goals. Add one under Goals.</p>
+      {% endif %}
+    </article>
+
+    <article class="card">
+      <h2>Devices</h2>
+      <div class="device-row">
+        <div>
+          <p class="device-name">PC · {{ pc.name if pc else "this-pc" }}</p>
+          <p class="muted">{{ core_host }}:{{ core_port }}</p>
+        </div>
+        <span class="status {{ 'on' if pc and pc.status == 'connected' else 'off' }}">
+          {{ pc.status if pc else "unknown" }}
+        </span>
+      </div>
+      <div class="device-row">
+        <div>
+          <p class="device-name">Phone</p>
+          <p class="muted">Android agent arrives in Phase 7. Not faked as connected.</p>
+        </div>
+        <span class="status off">{{ phone.status if phone else "not paired" }}</span>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Subsystem status</h2>
+      <ul class="status-list">
+        {% for name, state in subsystems.items() %}
+        <li>
+          <span>{{ name.replace('_', ' ') }}</span>
+          <span class="status {{ 'on' if state == 'online' else 'wait' if state == 'standby' else 'off' }}">{{ state }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </article>
+  </div>
+
+  <article class="card stream-card">
+    <h2>Event stream</h2>
+    <p class="muted">Live audit trail. New rows appear without a refresh.</p>
+    <ol id="event-stream" class="event-stream">
+      {% for event in events %}
+      <li data-event-id="{{ event.id }}">
+        <time>{{ event.occurred_at.strftime('%H:%M:%S') if event.occurred_at else "" }}</time>
+        <code>{{ event.event_type }}</code>
+        <span>{{ event.source }}</span>
+        <span class="result">{{ event.result }}</span>
+      </li>
+      {% else %}
+      <li class="empty-row">No events recorded yet.</li>
+      {% endfor %}
+    </ol>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Permissions · LifeOS{% endblock %}
+{% block kicker %}PERMISSION MANAGER{% endblock %}
+{% block heading %}Nothing is observed unless you allow it.{% endblock %}
+
+{% block content %}
+{% if saved %}
+<p class="banner">Permission updated. A PERMISSION_CHANGED event was written to the audit log.</p>
+{% endif %}
+
+<p class="lead">Phase 0 stores these grants. The PC agent does not exist yet, so turning on application monitoring does <strong>not</strong> start watching you. Phase 2 will read the same flags before any observation.</p>
+
+{% for category, items in grouped.items() %}
+<section class="card">
+  <h2>{{ category }}</h2>
+  <ul class="perm-list">
+    {% for item in items %}
+    <li>
+      <div>
+        <p class="perm-label">{{ item.spec.label }}</p>
+        <p class="muted">{{ item.spec.description }}</p>
+        <p class="meta"><code>{{ item.spec.code }}</code> · risk {{ item.spec.risk }}</p>
+      </div>
+      <form method="post" action="/permissions/{{ item.spec.code }}">
+        {% if item.granted %}
+        <input type="hidden" name="granted" value="false">
+        <button type="submit" class="danger">Revoke</button>
+        {% else %}
+        <input type="hidden" name="granted" value="true">
+        <button type="submit">Allow</button>
+        {% endif %}
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

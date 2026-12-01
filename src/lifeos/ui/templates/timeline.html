@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Timeline · LifeOS{% endblock %}
+{% block kicker %}PERSONAL CORE{% endblock %}
+{% block heading %}Timeline{% endblock %}
+
+{% block content %}
+<form class="card form-grid" method="post" action="/timeline">
+  <label class="wide">Title <input name="title" required></label>
+  <label>Date <input type="date" name="occurred_on"></label>
+  <label>Kind
+    <select name="kind">
+      <option value="event">event</option>
+      <option value="milestone">milestone</option>
+      <option value="decision">decision</option>
+      <option value="project">project</option>
+      <option value="experience">experience</option>
+    </select>
+  </label>
+  <label>Goal
+    <select name="goal_id">
+      <option value="">none</option>
+      {% for goal in goals %}
+      <option value="{{ goal.id }}">{{ goal.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="wide">Notes <textarea name="body" rows="2"></textarea></label>
+  <div class="form-actions"><button type="submit">Add entry</button></div>
+</form>
+
+{% if years %}
+{% for year, entries in years.items() %}
+<section class="card">
+  <h2>{{ year }}</h2>
+  <ul class="timeline-list">
+    {% for entry in entries %}
+    <li>
+      <time>{{ entry.occurred_on }}</time>
+      <div>
+        <strong>{{ entry.title }}</strong>
+        <p class="muted">{{ entry.kind }}{% if entry.goal_name %} · {{ entry.goal_name }}{% endif %} · {{ entry.source }}</p>
+        {% if entry.body %}<p>{{ entry.body }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% else %}
+<p class="empty">No timeline entries yet. Completing a goal also writes a system entry.</p>
+{% endif %}
+{% endblock %}

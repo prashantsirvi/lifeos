@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ goal.name }} · LifeOS{% endblock %}
+{% block kicker %}GOAL{% endblock %}
+{% block heading %}{{ goal.name }}{% endblock %}
+
+{% block content %}
+<p class="lead">{{ goal.why_it_matters or "No 'why' recorded yet." }}</p>
+<p><strong>{{ goal.progress.display }}</strong></p>
+<p class="formula">{{ goal.progress.observation }}</p>
+
+<form class="card form-grid" method="post" action="/goals/{{ goal.id }}">
+  <label>Name <input name="name" value="{{ goal.name }}" required></label>
+  <label>Category <input name="category" value="{{ goal.category }}"></label>
+  <label>Horizon <input name="horizon" value="{{ goal.horizon }}"></label>
+  <label>Deadline <input type="date" name="deadline" value="{{ goal.deadline or '' }}"></label>
+  <label class="wide">Why it matters <input name="why_it_matters" value="{{ goal.why_it_matters }}"></label>
+  <label class="wide">Description <textarea name="description" rows="3">{{ goal.description }}</textarea></label>
+  <label class="wide">Skills <input name="skills" value="{{ goal.skills | join(', ') }}"></label>
+  <div class="form-actions"><button type="submit">Save</button></div>
+</form>
+
+{% if goal.status != 'completed' %}
+<form method="post" action="/goals/{{ goal.id }}/complete" class="inline-form">
+  <button type="submit">Mark goal completed</button>
+</form>
+{% endif %}
+
+<section class="card">
+  <h2>Milestones</h2>
+  <ul class="item-list">
+    {% for item in goal.milestones %}
+    <li>
+      <span>{{ item.title }}</span>
+      <form method="post" action="/goals/{{ goal.id }}/milestones/{{ item.id }}">
+        <input type="hidden" name="completed" value="{{ 'false' if item.completed else 'true' }}">
+        <button type="submit">{{ 'Undo' if item.completed else 'Complete' }}</button>
+      </form>
+    </li>
+    {% else %}
+    <li class="muted">No milestones. Progress will use linked tasks if any exist.</li>
+    {% endfor %}
+  </ul>
+  <form class="inline-form" method="post" action="/goals/{{ goal.id }}/milestones">
+    <input name="title" placeholder="New milestone" required>
+    <button type="submit">Add</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Linked tasks</h2>
+  <ul class="item-list">
+    {% for task in tasks %}
+    <li>
+      <span>{{ task.title }} · {{ task.status }}</span>
+      {% if task.status == 'open' %}
+      <form method="post" action="/tasks/{{ task.id }}/complete"><button type="submit">Complete</button></form>
+      {% endif %}
+    </li>
+    {% else %}
+    <li class="muted">No linked tasks.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

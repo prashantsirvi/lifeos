@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Know Myself · LifeOS{% endblock %}
+{% block kicker %}KNOW MYSELF{% endblock %}
+{% block heading %}Who am I?{% endblock %}
+
+{% block content %}
+{% if saved %}
+<p class="banner">Profile saved. A PROFILE_UPDATED event was written to the audit log.</p>
+{% endif %}
+
+<form class="card form-grid" method="post" action="/profile">
+  <label>
+    Display name
+    <input name="display_name" value="{{ profile.display_name }}" required maxlength="120">
+  </label>
+  <label>
+    Timezone
+    <input name="timezone" value="{{ profile.timezone }}" maxlength="64" placeholder="Asia/Kolkata">
+  </label>
+  <label class="wide">
+    Education
+    <input name="education" value="{{ profile.education }}" maxlength="255">
+  </label>
+  <label class="wide">
+    Short summary
+    <textarea name="summary" rows="3">{{ profile.summary }}</textarea>
+  </label>
+  <label>
+    Career interests
+    <input name="career" value="{{ profile.joined('career') }}" placeholder="Comma-separated">
+  </label>
+  <label>
+    Skills
+    <input name="skills" value="{{ profile.joined('skills') }}" placeholder="Python, statistics">
+  </label>
+  <label>
+    Interests
+    <input name="interests" value="{{ profile.joined('interests') }}">
+  </label>
+  <label>
+    Values
+    <input name="values" value="{{ profile.joined('values') }}">
+  </label>
+  <label>
+    Preferences
+    <input name="preferences" value="{{ profile.joined('preferences') }}">
+  </label>
+  <label>
+    Strengths
+    <input name="strengths" value="{{ profile.joined('strengths') }}">
+  </label>
+  <label class="wide">
+    Weaknesses
+    <input name="weaknesses" value="{{ profile.joined('weaknesses') }}">
+  </label>
+  <div class="form-actions">
+    <button type="submit">Save profile</button>
+    <p class="muted">Comma-separated lists become structured attributes, not one blob of text.</p>
+  </div>
+</form>
+
+<section class="grid-2 later-slots">
+  <article class="card">
+    <h2>What am I trying to achieve?</h2>
+    {% if goals %}
+    <ul class="plain">
+      {% for goal in goals %}
+      <li><a class="text-link" href="/goals/{{ goal.id }}">{{ goal.name }}</a> — {{ goal.progress.display }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No active goals yet.</p>
+    {% endif %}
+  </article>
+  <article class="card">
+    <h2>How do I work?</h2>
+    <p>{{ focus_today.observation }}</p>
+    <p class="formula">{{ focus_today.formula }}</p>
+  </article>
+  <article class="card dim">
+    <h2>What are my patterns?</h2>
+    <p class="empty">No behavioral observation yet. That needs the PC agent in Phase 2.</p>
+  </article>
+  <article class="card dim">
+    <h2>How am I growing?</h2>
+    <p class="empty">Growth charts arrive with the analysis engine in Phase 3. Goal progress is already on each goal page.</p>
+  </article>
+</section>
+{% endblock %}

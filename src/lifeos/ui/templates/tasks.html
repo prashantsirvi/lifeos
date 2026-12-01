@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Tasks · LifeOS{% endblock %}
+{% block kicker %}PERSONAL CORE{% endblock %}
+{% block heading %}Tasks{% endblock %}
+
+{% block content %}
+<form class="filter-row" method="get" action="/tasks">
+  <input name="q" value="{{ q }}" placeholder="Search title, notes, category">
+  <select name="status">
+    <option value="open" {% if status == 'open' %}selected{% endif %}>open</option>
+    <option value="completed" {% if status == 'completed' %}selected{% endif %}>completed</option>
+    <option value="all" {% if status == 'all' %}selected{% endif %}>all</option>
+  </select>
+  <select name="sort">
+    <option value="due" {% if sort == 'due' %}selected{% endif %}>due date</option>
+    <option value="priority" {% if sort == 'priority' %}selected{% endif %}>priority</option>
+    <option value="created" {% if sort == 'created' %}selected{% endif %}>created</option>
+  </select>
+  <select name="goal_id">
+    <option value="">any goal</option>
+    {% for goal in goals %}
+    <option value="{{ goal.id }}" {% if goal_id == goal.id|string %}selected{% endif %}>{{ goal.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+</form>
+
+<form class="card form-grid" method="post" action="/tasks">
+  <label class="wide">Title <input name="title" required></label>
+  <label>Priority
+    <select name="priority">
+      <option value="low">low</option>
+      <option value="medium" selected>medium</option>
+      <option value="high">high</option>
+    </select>
+  </label>
+  <label>Due <input type="date" name="due_date"></label>
+  <label>Category <input name="category"></label>
+  <label>Goal
+    <select name="goal_id">
+      <option value="">none</option>
+      {% for goal in goals %}
+      <option value="{{ goal.id }}">{{ goal.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Repeat
+    <select name="recurrence">
+      <option value="none">none</option>
+      <option value="daily">daily</option>
+      <option value="weekly">weekly</option>
+    </select>
+  </label>
+  <label class="wide">Notes <textarea name="notes" rows="2"></textarea></label>
+  <div class="form-actions"><button type="submit">Add task</button></div>
+</form>
+
+<ul class="card item-list">
+  {% for task in tasks %}
+  <li>
+    <div>
+      <strong>{{ task.title }}</strong>
+      <p class="muted">
+        {{ task.priority }}
+        {% if task.due_date %} · {{ task.due_date }}{% endif %}
+        {% if task.goal_name %} · {{ task.goal_name }}{% endif %}
+        {% if task.overdue %}<span class="tag rose">overdue</span>{% endif %}
+        {% if task.postponed_count %} · postponed ×{{ task.postponed_count }}{% endif %}
+      </p>
+    </div>
+    {% if task.status == 'open' %}
+    <div class="row-actions">
+      <form method="post" action="/tasks/{{ task.id }}/complete"><button type="submit">Complete</button></form>
+      <form method="post" action="/tasks/{{ task.id }}/postpone"><button type="submit">Postpone</button></form>
+      <form method="post" action="/tasks/{{ task.id }}/delete"><button class="danger" type="submit">Delete</button></form>
+    </div>
+    {% else %}
+    <span class="status on">{{ task.status }}</span>
+    {% endif %}
+  </li>
+  {% else %}
+  <li class="muted">No tasks match this filter.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

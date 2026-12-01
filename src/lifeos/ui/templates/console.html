@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Console · LifeOS{% endblock %}
+{% block kicker %}COMMAND INTERFACE{% endblock %}
+{% block heading %}Local command console{% endblock %}
+
+{% block content %}
+<p class="lead">These commands are parsed in Python with <code>shlex</code>. There is no language model in this path.</p>
+<form class="command-bar" method="post" action="/console">
+  <input type="hidden" name="next" value="/console">
+  <input name="line" placeholder='goal add "Become a data scientist" --category career' autocomplete="off" autofocus>
+  <button type="submit">Run</button>
+</form>
+{% if output %}
+<pre class="console-out">{{ output }}</pre>
+{% endif %}
+<article class="card">
+  <h2>Examples</h2>
+  <pre class="console-out">help
+task add Finish lab 5 --priority high --due 2026-08-20
+habit add Study Python --daily
+habit check 1
+focus start --minutes 25
+timeline add Started LifeOS --date 2026-08-18</pre>
+</article>
+{% endblock %}
